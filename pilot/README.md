@@ -13,7 +13,7 @@ This engineering preview tests a narrow customer choice. A customer can delegate
 | Never | Never submits a press. This setting does not change Claude's own permissions. |
 | Pause or close | Stops new decisions. A press already delivered to the OS cannot be undone. |
 
-The preview uses a provisional 15-minute session with a maximum of ten presses. Changing a setting stops the session. No policy survives a restart. A new approval requires the original bound window to be seen without a sheet between prompts.
+The default trial expires after 15 minutes or ten presses. Customers may explicitly select continuous operation until they pause or close the pilot. This removes both trial caps for the bound window only. A detected change of the bound window or its title stops the session. Switching to another application suspends decisions while Claude is in the background. Changing a setting stops the session. No policy survives a restart. A new approval requires the original bound window to be seen without a sheet between prompts.
 
 ## Try the offline example
 
@@ -39,7 +39,7 @@ For the graphical preview, use a Python installation with Tk and run `python3 al
 1. The machine owner first reviews the code and tests. Use an isolated, non-financial test environment, with no real customer data or authenticated banking sessions. Keep browser extensions and startup pages in mind when opening a tab.
 2. The controller needs Python with Tk and the macOS PyObjC packages for Cocoa and ApplicationServices. The Mac adapter expects the signed app at `/Applications/Claude.app`. Accessibility is a powerful system permission. Only the owner may decide whether to authorize a dedicated runtime on the target Mac. The helper does not request or change the grant. Do not authorize a shared interpreter just to try this preview.
 3. Start the graphical preview. Test Ask me and Never first. Confirm the preview result changes without pressing anything in Claude.
-4. For the live trial the owner must choose Unattended, enter the exact dedicated window title, confirm the isolation check and select Start Mac pilot. Bring the empty, reviewed Claude window to the foreground within six seconds. Binding requires a clear window before the first request.
+4. For the live trial the owner must choose Unattended, enter the exact dedicated window title, confirm the isolation check and select Start Mac pilot. Keep continuous operation off for the first trial. Bring the empty, reviewed Claude window to the foreground within six seconds. Binding requires a clear window before the first request.
 5. Observe a harmless new-tab request. Verify a single matching press and the expected outcome in Chrome. Pause immediately. Check the local log against the observed result. No matching sheet means the trial remains unverified. Never modify protections to make the test pass.
 6. Test a paused synthetic request, repeated inspection of one sheet, a mismatched title and a mock financial case. Never use a real account or a real payment as a negative test. Stop the trial after any unexpected action.
 
