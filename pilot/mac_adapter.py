@@ -88,9 +88,10 @@ class BoundWindow:
         if card == "clear":
             if (handle[:2] == (self.pid, self.title) and self.reader.equal(handle[2], self.win)):
                 return None, None
-            return "other window", None
-        if isinstance(card, Snapshot) and not self.reader.equal(handle[0], self.win):
-            return "other window", None
+            return "scope lost", None
+        if isinstance(card, Snapshot) and (card.pid != self.pid or card.title != self.title or
+                                           not self.reader.equal(handle[0], self.win)):
+            return "scope lost", None
         return card, handle
 
     def same(self, old, new):
