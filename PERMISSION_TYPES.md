@@ -1,52 +1,58 @@
 # Permission Prompt Catalogue
 
-Allow Action does not decide for you. It collects **every type of permission
-prompt** your AI tools can raise, and **you choose the policy for each type**:
+Each recognised prompt type has a user policy. The default for a new or
+unmatched prompt is **Ask me**, even if a policy was set for "Other".
 
-- **Auto-allow once** — click the one-time approval for me
-- **Ask me** — leave the prompt for me to click (default)
-- **Never** — never auto-click; log it and alert me
+- **Auto-allow once** applies to one verified request with an exact one-time action.
+- **Ask me** leaves the request for the user.
+- **Never** records the event and alerts the user without pressing any button.
 
-Counts below come from a real operations ledger: 117 permission items logged
-by one company running Claude, ChatGPT and Gemini seats daily.
+A **Locked** rule cannot be changed. It takes precedence over every policy.
+The Mac preview uses synthetic cards only. No real prompts are used for tests
+or acceptance. The counts below describe the audit sample, not test results.
 
 ## The catalogue
 
-| # | Prompt type | What it asks | Seen | Suggested default |
-|---|-------------|--------------|------|-------------------|
-| 1 | Open a new browser tab | Open a tab in your Chrome | 23 | Auto-allow once |
-| 2 | Full computer control | Mouse/keyboard control of your machine (incl. remote tools) | 20 | Ask me |
-| 3 | Sign-in / login approval | Approve a login, re-login, or 2FA step | 15 | Ask me |
-| 4 | Navigate to a page | Open a specific URL or console page | 7 | Auto-allow once |
-| 5 | Upload a file | Send a local file to a site or cloud shell | 6 | Ask me |
-| 6 | Take a screenshot | Capture your screen or a window | 5 | Auto-allow once |
-| 7 | Read-only lookup | Read a price table, status page or doc | 4 | Auto-allow once |
-| 8 | Cloud console action | Run or confirm something in AWS / CloudShell | 3 | Ask me |
-| 9 | Delete / permanent delete | Move to trash or erase forever | 3 | **Never** |
-| 10 | Use the browser on a site | Let the AI drive your browser on one named site | 1 | Auto-allow once |
-| 11 | One-off / other | Anything that fits no type above | 30 | Ask me |
+The initial audit counted **76 permission items** among 117 ledger entries.
+The extended audit counted **77** among 121 entries. The extra item was a
+read-only lookup. The remaining entries were tasks for a person, not prompts.
+These totals count registrations, including duplicate reports.
 
-## Hard red lines (no policy can enable these)
+| # | Prompt type | What it asks | Initial | Extended | Suggested default or lock |
+|---|-------------|--------------|--------:|---------:|---------------------------|
+| 1 | Open a new browser tab | Open a tab in your Chrome | 24 | 24 | Auto-allow once |
+| 2 | Full computer control | Mouse/keyboard control of your machine (incl. remote tools) | 20 | 20 | Ask me |
+| 3 | Sign-in / login approval | Approve a login, re-login, or 2FA step | 0 | 0 | **Locked — user only** |
+| 4 | Navigate to a page | Open a specific URL or console page | 7 | 7 | Auto-allow once |
+| 5 | Upload a file | Send a local file to a site or cloud shell | 6 | 6 | Ask me |
+| 6 | Take a screenshot | Capture your screen or a window | 3 | 3 | Auto-allow once |
+| 7 | Read-only lookup | Read a price table, status page or doc | 2 | 3 | Auto-allow once |
+| 8 | Cloud console action | Run or confirm something in AWS / CloudShell | 0 | 0 | Ask me |
+| 9 | Delete / permanent delete | Move to trash or erase forever | 2 | 2 | Trash only: Never. **Permanent deletion locked — user only** |
+| 10 | Use the browser on a site | Let the AI drive your browser on one named site | 1 | 1 | Auto-allow once |
+| 11 | One-off / other | A recognised one-off request | 11 | 11 | Ask me |
+| | **Total** | | **76** | **77** | |
 
-Allow Action will never click, whatever the user selects:
+The suggested settings are opt-in. A new type starts on **Ask me**. Row 9’s
+two entries concerned scheduled tasks. Permanent deletion is always locked.
 
-- **Always allow / allow for all future sessions** — defeats the point of asking
-- **Payments, purchases, adding funds, raising spend limits**
-- **Password, verification-code or credential entry**
-- **Permanent deletion confirmations**
-- **Account-level authorisations** (new sign-ins, permission grants to third parties)
+## Hard red lines
 
-## Rules are matched, not guessed
+No policy may approve any of the following actions.
 
-A prompt is auto-clicked only when it matches a type the user enabled, by
-program + window title + exact button text (e.g. "Allow once"). Anything
-unmatched is treated as **Ask me**. Every click — and every skip — is written
-to a log (time, machine, window, full prompt text, action taken) that can be
-reconciled against a human-kept ledger, and a one-tap pause stops all
-auto-clicking instantly.
+- Always allow, including approval for all future sessions
+- Payments, purchases, adding funds or raising spending limits
+- Password, verification-code or credential entry
+- Permanent deletion
+- Account-level authorisation, including sign-in or third-party grants
 
-## Status
+## Matching and audit
 
-Design catalogue v0.1, seeded from the live ledger above. The type list is
-meant to grow: when a new prompt type appears, it enters the catalogue as
-**Ask me** until the user chooses otherwise.
+Identify the program, window title, complete request, target and exact button
+text before applying a policy. A button label alone is insufficient. If the
+request is new, ambiguous, incomplete, or has changed, leave it to the user.
+A user-only confirmation cannot be delegated.
+
+Record decisions and skips locally for reconciliation. Pause stops automatic
+processing and invalidates pending requests. Do not commit runtime logs or
+real prompt text to the repository.
