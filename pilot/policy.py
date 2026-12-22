@@ -56,26 +56,28 @@ class Session:
     pid: int = 0
     deadline: float = 0
     armed: bool = False
-    limit: int = 0
+    limit: int | None = 0
     used: int = 0
 
     def pause(self):
         self.armed = False
 
-    def start(self, title, pid, mode, seconds, budget, confirmed):
+    def start(self, title, pid, mode, seconds, budget, confirmed, *, continuous=False):
         self.pause()
         if not confirmed or not acceptable_title(title) or pid < 1:
             raise ValueError("Use a dedicated, reviewed, non-financial window.")
         if not isinstance(mode, Mode) or not 1 <= seconds <= 3600 or not 1 <= budget <= 50:
             raise ValueError("Invalid mode, duration or action budget.")
         self.title, self.pid, self.mode = title, pid, mode
-        self.deadline = time.monotonic() + seconds
-        self.used, self.limit, self.armed = 0, budget, True
+        if type(continuous) is not bool:
+            raise ValueError("Continuous mode must be an explicit choice.")
+        self.deadline = float("inf") if continuous else time.monotonic() + seconds
+        self.used, self.limit, self.armed = 0, (None if continuous else budget), True
 
     def decide(self, card):
         if not self.armed:
             return "paused"
-        if time.monotonic() >= self.deadline or self.used >= self.limit:
+        if time.monotonic() >= self.deadline or (self.limit is not None and self.used >= self.limit):
             self.pause()
             return "expired"
         if card is None:
@@ -106,6 +108,10 @@ class Gate:
             return "paused"
         try:
             card, handle = adapter.inspect()
+            if card == "scope lost":
+                s.pause()
+                self.log("scope lost", None)
+                return "paused"
             decision = s.decide(card)
             if decision == "idle":
                 # Only clear after the verified window has no modal.
@@ -162,6 +168,10 @@ def run_example(mode):
             outcome = "done" if sorted(["pear", "apple"]) == ["apple", "pear"] else "failed"
         else:
             card = Snapshot(10, s.title, PROMPT, BUTTONS, kind, True, True, APP_ID)
+            if card == "scope lost":
+                s.pause()
+                self.log("scope lost", None)
+                return "paused"
             decision = s.decide(card)
             outcome = "would allow once" if decision == "eligible" else decision
         results[key] = (label, outcome)
