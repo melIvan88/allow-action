@@ -39,6 +39,7 @@ def main():
     mode = tk.StringVar(value=Mode.ASK.value)
     title = tk.StringVar()
     confirmed = tk.BooleanVar(value=False)
+    continuous = tk.BooleanVar(value=False)
     status = tk.StringVar(value="Paused. No app access.")
     logs = Path.home() / ".allow-action-pilot"
     runtime = {"countdown": None, "id": None, "gate": None, "adapter": None}
@@ -67,8 +68,11 @@ def main():
                 if not session.armed:
                     pause("Stopped. Check the session limit or audit log.")
                 else:
-                    left = max(0, int(session.deadline - time.monotonic()))
-                    status.set(f"{event}    |    {session.used}/{session.limit} requests    |    {left}s left")
+                    if session.limit is None:
+                        status.set(f"{event}    |    {session.used} requests    |    Continuous")
+                    else:
+                        left = max(0, int(session.deadline - time.monotonic()))
+                        status.set(f"{event}    |    {session.used}/{session.limit} requests    |    {left}s left")
             except Exception:
                 pause("Paused. Native check or logging failed. No retry.")
         root.after(700, run_tick)
@@ -81,11 +85,11 @@ def main():
             if state != "clear" or handle[1] != title.get():
                 return pause("Not armed. Check the title, signature, permissions and open sheets.")
             pid, window_title, win = handle
-            session.start(window_title, pid, Mode(mode.get()), 900, 10, confirmed.get())
+            session.start(window_title, pid, Mode(mode.get()), 900, 10, confirmed.get(), continuous=continuous.get())
             runtime["id"] = uuid4().hex
             runtime["adapter"] = BoundWindow(raw, pid, window_title, win)
             runtime["gate"] = Gate(session, log)
-            log("started")
+            log("started continuous" if continuous.get() else "started limited")
             status.set("Bound to one window. Only exact native sheets are eligible.")
         except Exception:
             pause("Not armed. Check the Mac requirements and log folder.")
@@ -124,7 +128,8 @@ def main():
     row(ttk.Entry(panel, textvariable=title), 7)
     row(ttk.Checkbutton(panel, text="I checked this isolated task. It contains no banking, money or sensitive work.",
                         variable=confirmed), 8)
-    row(ttk.Label(panel, text="Expires after 15 minutes or 10 presses. Pause also cancels startup."), 9)
+    row(ttk.Checkbutton(panel, text="Continue until paused or closed (otherwise 15 minutes or 10 presses).",
+                        variable=continuous), 9)
     controls = ttk.Frame(panel)
     row(controls, 10, 10)
     start = ttk.Button(controls, text="Start Mac pilot", command=prepare)
@@ -134,7 +139,7 @@ def main():
     if sys.platform != "darwin":
         start.state(["disabled"])
         status.set("Offline preview only. The desktop adapter requires macOS.")
-    for field in (title, mode, confirmed):
+    for field in (title, mode, confirmed, continuous):
         field.trace_add("write", changed)
     root.protocol("WM_DELETE_WINDOW", close)
     root.bind("<Escape>", lambda _: pause())
