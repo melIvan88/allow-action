@@ -138,6 +138,29 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(self.gate.tick(self.stub), "expired")
         self.assertEqual(len(self.stub.calls), 1)
 
+    def test_continuous_is_explicit_and_pausable(self):
+        self.s.start(TITLE, 42, Mode.AUTO, 60, 1, True, continuous=True)
+        with patch("policy.time.monotonic", return_value=10**12):
+            for _ in range(25):
+                self.stub.card = REALISTIC
+                self.gate.tick(self.stub)
+                self.stub.card = None
+                self.gate.tick(self.stub)
+            self.s.pause()
+            self.stub.card = REALISTIC
+            self.gate.tick(self.stub)
+        self.assertEqual(len(self.stub.calls), 25)
+        self.s.start(TITLE, 42, Mode.AUTO, 60, 1, True)
+        self.assertEqual(self.s.limit, 1)
+
+    def test_bound_scope_loss_pauses(self):
+        self.s.start(TITLE, 42, Mode.AUTO, 60, 1, True, continuous=True)
+        self.stub.card = "scope lost"
+        self.gate.tick(self.stub)
+        self.stub.card = REALISTIC
+        self.gate.tick(self.stub)
+        self.assertFalse(self.s.armed or self.stub.calls)
+
     def test_independent_queue(self):
         res = run_example(Mode.AUTO)
         self.assertEqual([row[1] for row in res.values()],
